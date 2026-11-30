@@ -63,6 +63,7 @@ export interface CashFlowPeriod {
   fontic: DecimalValue;
   ica: DecimalValue;
   cartera: DecimalValue;
+  charges: DecimalValue;
   // Resultados
   ebitda: DecimalValue;
   ebitda_ajustado: DecimalValue;
@@ -127,12 +128,15 @@ export interface MultiProjectPricingRequest {
     product_type: string;
     product: string;
     subsegment: string;
-    sensitivity: number;
     price_per_mbps: number | null;
   }[];
 }
 
+export interface IndividualEvaluationResult extends EvaluationResult {
+  cost_factor : number;
+}
+
 export interface GroupEvaluationResult extends EvaluationResult {
   evaluation_type: 'group';
-  products: EvaluationResult[];
+  products: IndividualEvaluationResult[];
 }

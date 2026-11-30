@@ -1,9 +1,12 @@
+
 @if (showCashFlowDetail)
 {
     @if (getSelectedCashFlow(); as evaluation) {
         <app-cash-flow-detail
         [cashFlow]="evaluation.financial_cashflow"
-        (back)="closeCashFlowDetail()">
+        (back)="closeCashFlowDetail()"
+        [title]="'Flujo de caja del servicio'"
+        [subtitle]="'Detalle financiero de la evaluación individual.'">
         </app-cash-flow-detail>
     }
 } @else {

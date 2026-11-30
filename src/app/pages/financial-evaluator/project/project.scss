@@ -1425,3 +1425,153 @@
         flex-direction: column;
     }
 }
+
+/* Ingreso mensual y precio por Mbps */
+.individual-income-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 5px;
+
+    strong {
+        font-size: 13px;
+        font-weight: 700;
+        color: $Aztk_deepBlue;
+        white-space: nowrap;
+    }
+}
+
+/* Costos */
+.individual-cost-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 5px;
+
+    div {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        white-space: nowrap;
+    }
+
+    strong {
+        font-size: 12px;
+        font-weight: 700;
+        color: #334155;
+    }
+
+    small {
+        font-size: 10px;
+        color: #94a3b8;
+        white-space: nowrap;
+    }
+}
+
+.cost-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: #94a3b8;
+    text-transform: uppercase;
+}
+
+/* Factor de costo: columna destacada */
+.cost-factor-column {
+    background: #f0f5ff;
+}
+
+.individual-results-table thead .cost-factor-column {
+    background: #e8efff;
+    color: #3456a1;
+}
+
+.cost-factor-tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 66px;
+    padding: 6px 9px;
+    border-radius: 7px;
+    background: #dce8ff;
+    color: #254b9b;
+    font-size: 12px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Tags financieros */
+.financial-value-tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 9px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.vpn-tag {
+    background: #e8f5ed;
+    color: #187747;
+}
+
+.margin-tag {
+    background: #e8efff;
+    color: #3456a1;
+}
+
+/* Payback */
+.payback-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 5px;
+
+    strong {
+        font-size: 12px;
+        color: #334155;
+        white-space: nowrap;
+    }
+}
+
+.payback-tag {
+    padding: 4px 7px;
+    border-radius: 6px;
+    background: #f1f5f9;
+    color: #64748b;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+/* Servicios individualmente no viables */
+.individual-results-table tbody tr.individual-not-approved {
+    background: #fff5f5;
+
+    &:hover {
+        background: #feecec;
+    }
+
+    td {
+        border-color: #f8dddd;
+    }
+
+    .cost-factor-column {
+        background: #fff0f0;
+    }
+}
+
+.vpn-margin-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+
+  strong {
+    font-size: 13px;
+    font-weight: 700;
+    color: #334155;
+    white-space: nowrap;
+  }
+}

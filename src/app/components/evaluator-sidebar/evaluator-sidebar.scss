@@ -10,7 +10,7 @@
     height: 100%;
     min-height: 0;
     min-width: 0;
-    // outline: 2px solid orange;
+    outline: none;//2px solid orange;
 }
 
 .evaluacion-servicio-sidebar {
@@ -24,7 +24,7 @@
     overflow: hidden;
     background: $background-1;
     border-right: 1px solid $border;
-    // outline: 2px solid purple;
+    outline: none;//2px solid purple;
     transition:
         flex-basis .25s ease,
         width .25s ease;
@@ -50,7 +50,7 @@
     min-height: 0;
     padding: 18px 14px;
     overflow: hidden;
-    // outline: 2px solid cyan;
+    outline: none;//2px solid cyan;
 }
 
 /* ========================= */
@@ -80,7 +80,7 @@
     overflow-x: hidden;
     padding-right: 3px;
     overscroll-behavior: contain;
-    // outline: 2px solid lime;
+    outline: none;//2px solid lime;
 }
 
 /* ========================= */
@@ -130,12 +130,9 @@
 
 
 .sidebar-title {
-
   color: $Aztk_deepBlue;
-
   font-size: .86rem;
   font-weight: 700;
-
   letter-spacing: .02em;
 }
 

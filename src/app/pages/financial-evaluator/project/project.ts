@@ -216,11 +216,6 @@ export class Project {
         product_type: row.details.product.product_type,
         product: row.details.product.product,
         subsegment: row.details.subsegment.name,
-
-        // Si no hay tarifa, se utiliza el factor de margen normal
-        sensitivity: 1,
-
-        // Si hay tarifa diligenciada, se utiliza directamente
         price_per_mbps: row.pricePerMbps
       }))
     };
@@ -258,5 +253,12 @@ export class Project {
   clearConsolidatedResult(): void {
     this.consolidatedResult = null;
     this.consolidationError = null;
+  }
+
+  get isDetailed(): boolean {
+    return (
+      this.consolidatedResult?.capex != null &&
+      this.consolidatedResult?.opex_m != null
+    );
   }
 }
