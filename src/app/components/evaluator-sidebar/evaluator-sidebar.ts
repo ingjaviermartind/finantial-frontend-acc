@@ -26,12 +26,14 @@ import {
   PricingRequest,
   PricingResponse
 } from '../../models/pricing';
+import { SidebarShell } from '../../layouts/sidebar-shell/sidebar-shell';
 
 @Component({
   selector: 'app-evaluator-sidebar',
   standalone: true,
   imports: [
-    FormsModule
+    FormsModule,
+    SidebarShell
   ],
   templateUrl: './evaluator-sidebar.html',
   styleUrl: './evaluator-sidebar.scss',

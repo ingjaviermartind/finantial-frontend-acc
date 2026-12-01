@@ -9,38 +9,28 @@
         (selectedDaneChange)="onSelectedDaneChange($event)">
     </app-evaluator-sidebar>
 
+    <header page-header class="project-services-header">
+        <div class="project-services-title">
+        <h2>Servicios agregados al proyecto</h2>
+        <span class="project-services-count">
+            {{ services.length }}
+            {{ services.length === 1 ? 'servicio activo' : 'servicios activos' }}
+        </span>
+        </div>
+        <div class="project-services-capacity">
+        <span class="capacity-icon">◉</span>
+        <span>Capacidad agregada:</span>
+        <strong>
+            {{ totalCapacity | number:'1.0-2' }} Mbps
+        </strong>
+        </div>
+    </header>
+
     <main class="evaluacion-servicio-content">
-
         <section class="project-services-card">
-
-            <!-- ENCABEZADO -->
-            <header class="project-services-header">
-
-                <div class="project-services-title">
-
-                    <h2>Servicios agregados al proyecto</h2>
-
-                    <span class="project-services-count">
-                        {{ services.length }}
-                        {{ services.length === 1 ? 'servicio activo' : 'servicios activos' }}
-                    </span>
-                </div>
-
-                <div class="project-services-capacity">
-                    <span class="capacity-icon">◉</span>
-                    <span>Capacidad agregada:</span>
-                    <strong>
-                    {{ totalCapacity | number:'1.0-2' }} Mbps
-                    </strong>
-                </div>
-
-            </header>
-
             <!-- TABLA -->
             <div class="project-services-table-wrapper">
-
                 <table class="project-services-table">
-
                     <thead>
                         <tr>
                             <th class="col-selection">

@@ -1,0 +1,72 @@
+@use 'tokens' as *;
+
+/* ========================= */
+/* HEADER                    */
+/* ========================= */
+
+.sidebar-title {
+    color: $Aztk_deepBlue;
+    font-size: .86rem;
+    font-weight: 700;
+    letter-spacing: .02em;
+}
+
+/* ========================= */
+/* FILTROS                   */
+/* ========================= */
+
+.filters {
+    width: 100%;
+    min-width: 0;
+}
+
+/* ========================= */
+/* BOTONES                   */
+/* ========================= */
+
+.search-button {
+    width: 100%;
+    min-height: 36px;
+    border: none;
+    border-radius: 5px;
+    background: $Aztk_deepBlue;
+    color: white;
+    font-size: .68rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+        background .15s ease,
+        transform .1s ease;
+}
+
+.search-button:hover {
+    background: #07516d;
+}
+
+.search-button:active {
+    transform: scale(.98);
+}
+
+.search-button:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+}
+
+.search-button:disabled:hover {
+    background: $Aztk_deepBlue;
+}
+
+.clear-button {
+    width: 100%;
+    margin-top: 7px;
+    padding: 7px;
+    border: none;
+    background: transparent;
+    color: $muted;
+    font-size: .68rem;
+    cursor: pointer;
+}
+
+.clear-button:hover {
+    color: $Aztk_deepBlue;
+}

@@ -1,26 +1,20 @@
 <div class="page-layout" [class.sidebar-collapsed]="!isExpanded">
-
-    <aside class="sidebar-shell">
-        <ng-content select="[sidebar]"></ng-content>
-    </aside>
-
-    <main class="page-content">
-
-        <button
-            type="button"
-            class="filter-toggle-button"
-            (click)="toggleSidebar()">
-
-            <span class="filters-toggle-icon">
-                {{ isExpanded ? '‹' : '›' }}
-            </span>
-
-            {{ isExpanded ? 'Ocultar filtros' : 'Mostrar filtros' }}
-
-        </button>
-
-        <ng-content></ng-content>
-
-    </main>
-
+  <aside class="sidebar-shell">
+    <ng-content select="[sidebar]"></ng-content>
+  </aside>
+  <main class="page-content">
+    <div class="page-content-header">
+      <button
+        type="button"
+        class="filter-toggle-button"
+        (click)="toggleSidebar()">
+        <span class="filters-toggle-icon">
+          {{ isExpanded ? '‹' : '›' }}
+        </span>
+        {{ isExpanded ? 'Ocultar filtros' : 'Mostrar filtros' }}
+      </button>
+      <ng-content select="[page-header]"></ng-content>
+    </div>
+    <ng-content></ng-content>
+  </main>
 </div>

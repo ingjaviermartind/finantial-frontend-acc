@@ -21,6 +21,7 @@ import { MainFunnelTracker } from './pages/funnel-tracker/main-funnel-tracker/ma
 import { LocationTracker } from './pages/funnel-tracker/location-tracker/location-tracker';
 import { MainFinancialEvaluator } from './pages/financial-evaluator/main-financial-evaluator/main-financial-evaluator';
 import { Project } from './pages/financial-evaluator/project/project';
+import { Quotes } from './pages/financial-evaluator/quotes/quotes';
 
 export const routes: Routes = [
   {
@@ -81,6 +82,10 @@ export const routes: Routes = [
           {
             path: 'project-evaluation',
             component: Project
+          },
+          {
+            path: 'quotes',
+            component: Quotes
           }
         ]
       },

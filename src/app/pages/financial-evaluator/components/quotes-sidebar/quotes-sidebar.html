@@ -1,0 +1,34 @@
+<app-sidebar-shell>
+    <!-- HEADER -->
+    <div sidebar-header>
+        <div class="sidebar-title-group">
+        <span class="sidebar-title">
+            FILTROS DE BÚSQUEDA
+        </span>
+        </div>
+    </div>
+
+    <div sidebar-content>
+
+    </div>
+
+    <div sidebar-actions>
+        @if (isExpanded) {
+        <button
+            type="button"
+            class="search-button"
+            [disabled]="!canEvaluate"
+            (click)="searchQuotes()">
+            Buscar
+        </button>
+        <button
+            type="button"
+            class="clear-button"
+            [disabled]="!hasActiveFilters()"
+            (click)="clearSelection()">
+            Limpiar filtros
+        </button>
+
+        }
+    </div>
+</app-sidebar-shell>

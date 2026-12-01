@@ -412,19 +412,20 @@
 .project-services-header {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
     gap: 16px;
-
-    padding: 12px 10px 20px;
-    flex-shrink: 0;
+    width: 100%;
+    min-width: 0;
+    margin-bottom: 20px;
 }
 
 .project-services-title {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
+    justify-content: center;
+    flex: 1 1 auto;
+    min-width: 0;
     gap: 12px;
+    text-align: center;
 
     h2 {
         margin: 0;
@@ -459,6 +460,8 @@
 .project-services-capacity {
     display: inline-flex;
     align-items: center;
+    margin-left: auto;
+    flex-shrink: 0;
     gap: 8px;
 
     padding: 8px 12px;
@@ -501,13 +504,14 @@
 
 @media (max-width: 600px) {
     .project-services-header {
-        align-items: flex-start;
+        align-items: center;
         flex-direction: column;
         gap: 12px;
-        padding-bottom: 16px;
+        margin-bottom: 20px;
     }
 
     .project-services-title {
+        flex-wrap: wrap;
         gap: 8px;
 
         h2 {
@@ -516,7 +520,7 @@
     }
 
     .project-services-capacity {
-        align-self: flex-start;
+        margin-left: 0;
     }
 }
 
