@@ -8,7 +8,401 @@
         </div>
     </div>
 
+    
     <div sidebar-content>
+        <section class="filter-section">
+            <!-- BÚSQUEDA -->
+            <div class="section-title">
+            1. BÚSQUEDA
+            </div>
+
+            <div class="filter-group">
+                <label for="quote-code">Código de cotización</label>
+                <input
+                    id="quote-code"
+                    class="filter-input"
+                    type="text"
+                    placeholder="Ej. COI-1000"
+                    [(ngModel)]="quoteCode">
+            </div>
+                
+            <!-- FECHA -->
+            <div class="section-title">
+            2. PERIODO
+            </div>
+            <div class="filter-group">
+            <label>Últimos</label>
+            <div class="period-inputs">
+
+                <input
+                type="number"
+                min="1"
+                [(ngModel)]="periodValue"
+                (ngModelChange)="onPeriodChange()">
+
+                <select
+                [(ngModel)]="periodUnit"
+                (ngModelChange)="onPeriodChange()">
+
+                @for (unit of periodUnits; track unit.value) {
+                    <option [value]="unit.value">
+                    {{ unit.label }}
+                    </option>
+                }
+
+                </select>
+
+            </div>
+
+            <span class="filter-hint">
+                Últimos {{ periodValue }}
+                {{ periodUnit === 'days' ? 'días' :
+                periodUnit === 'weeks' ? 'semanas' : 'meses' }}
+            </span>
+            </div>
+
+
+            <!-- UBICACIÓN -->
+
+            <div class="section-title">
+            3. UBICACIÓN
+            </div>
+
+            <!-- DEPARTAMENTO -->
+
+            <div class="filter-group">
+
+            <div class="filter-label-row">
+                <label>Departamento</label>
+
+                <button
+                type="button"
+                class="select-all-button"
+                (click)="toggleAllDepartments()">
+
+                {{ allDepartmentsSelected ? 'Ninguno' : 'Todos' }}
+
+                </button>
+            </div>
+
+            <div class="checkbox-search">
+                <input
+                type="text"
+                placeholder="Buscar departamento..."
+                [(ngModel)]="departmentSearch">
+            </div>
+
+            <div class="checkbox-list">
+
+                @for (department of filteredDepartments; track department.id) {
+
+                <label class="checkbox-option">
+
+                    <input
+                    type="checkbox"
+                    [checked]="selectedDepartmentIds.includes(department.id)"
+                    (change)="toggleDepartment(department.id)">
+
+                    <span class="checkbox-box"></span>
+
+                    <span class="checkbox-label">
+                        <span class="location-name">
+                            {{ department.name }}
+                        </span>
+
+                        @if (canViewUnprofitable && department.unprofitable) {
+                            <span class="unprofitable-tag">
+                            No rentable
+                            </span>
+                        }
+                    </span>
+
+                </label>
+
+                }
+
+                @if (filteredDepartments.length === 0) {
+                <div class="no-options">
+                    No se encontraron departamentos
+                </div>
+                }
+
+            </div>
+            </div>
+
+
+            <!-- MUNICIPIO -->
+
+            <div class="filter-group">
+
+            <div class="filter-label-row">
+                <label>Municipio</label>
+
+                <button
+                type="button"
+                class="select-all-button"
+                [disabled]="!selectedDepartmentIds.length"
+                (click)="toggleAllMunicipalities()">
+
+                {{ allMunicipalitiesSelected ? 'Ninguno' : 'Todos' }}
+
+                </button>
+            </div>
+
+            <div class="checkbox-search">
+                <input
+                type="text"
+                placeholder="Buscar municipio..."
+                [(ngModel)]="municipalitySearch"
+                [disabled]="!selectedDepartmentIds.length">
+            </div>
+
+            <div class="checkbox-list">
+
+                @for (municipality of filteredMunicipalities; track municipality.id) {
+
+                <label class="checkbox-option">
+
+                    <input
+                    type="checkbox"
+                    [checked]="selectedMunicipalityIds.includes(municipality.id)"
+                    (change)="toggleMunicipality(municipality.id)"
+                    [disabled]="!selectedDepartmentIds.length">
+
+                    <span class="checkbox-box"></span>
+
+                    <span class="checkbox-label">
+                        <span class="location-name">
+                            {{ municipality.name }}
+                        </span>
+
+                        @if (canViewUnprofitable && municipality.unprofitable) {
+                            <span class="unprofitable-tag">
+                            No rentable
+                            </span>
+                        }
+                    </span>
+
+                </label>
+
+                }
+
+                @if (
+                selectedDepartmentIds.length &&
+                filteredMunicipalities.length === 0
+                ) {
+                <div class="no-options">
+                    No se encontraron municipios
+                </div>
+                }
+
+            </div>
+            </div>
+
+
+            <!-- CARACTERÍSTICAS -->
+
+            <div class="section-title">
+            4. CARACTERÍSTICAS
+            </div>
+
+            <!-- CAPACIDAD -->
+
+            <div class="filter-group">
+
+            <label>Capacidad (Mbps)</label>
+
+            <div class="range-inputs">
+
+                <input
+                type="number"
+                placeholder="Min"
+                [(ngModel)]="capacityMin"
+                min="0">
+
+                <span>–</span>
+
+                <input
+                type="number"
+                placeholder="Max"
+                [(ngModel)]="capacityMax"
+                min="0">
+
+            </div>
+            </div>
+
+
+            <!-- PRODUCTO -->
+
+            <div class="filter-group">
+
+            <div class="filter-label-row">
+
+                <label>Producto</label>
+
+                <button
+                type="button"
+                class="select-all-button"
+                (click)="toggleAllProducts()">
+
+                {{ allProductsSelected ? 'Ninguno' : 'Todos' }}
+
+                </button>
+
+            </div>
+
+            <div class="checkbox-search">
+                <input
+                type="text"
+                placeholder="Buscar producto..."
+                [(ngModel)]="productSearch">
+            </div>
+
+            <div class="checkbox-list">
+
+                @for (product of filteredProducts; track product.id) {
+
+                <label class="checkbox-option">
+
+                    <input
+                    type="checkbox"
+                    [checked]="selectedProductIds.includes(product.id)"
+                    (change)="toggleProduct(product.id)">
+
+                    <span class="checkbox-box"></span>
+
+                    <span class="checkbox-label">
+                    {{ product.name }}
+                    </span>
+
+                </label>
+
+                }
+
+                @if (filteredProducts.length === 0) {
+                <div class="no-options">
+                    No se encontraron productos
+                </div>
+                }
+
+            </div>
+            </div>
+
+
+            <!-- SUBSEGMENTO -->
+
+            <div class="filter-group">
+
+            <div class="filter-label-row">
+
+                <label>Subsegmento</label>
+
+                <button
+                type="button"
+                class="select-all-button"
+                [disabled]="subsegments.length === 0"
+                (click)="toggleAllSubsegments()">
+
+                {{ allSubsegmentsSelected ? 'Ninguno' : 'Todos' }}
+
+                </button>
+
+            </div>
+
+            <div class="checkbox-list">
+
+                @for (subsegment of subsegments; track subsegment.id) {
+
+                <label class="checkbox-option">
+
+                    <input
+                    type="checkbox"
+                    [checked]="selectedSubsegmentIds.includes(subsegment.id)"
+                    (change)="toggleSubsegment(subsegment.id)">
+
+                    <span class="checkbox-box"></span>
+
+                    <span class="checkbox-label">
+                    {{ subsegment.name }}
+                    </span>
+
+                </label>
+
+                }
+
+                @if (subsegments.length === 0) {
+                <div class="no-options">
+                    No hay subsegmentos disponibles.
+                </div>
+                }
+
+            </div>
+            </div>
+
+
+            <!-- RESPONSABLE -->
+
+            @if (canViewAllQuotes) {
+
+            <div class="section-title">
+                5. RESPONSABLE
+            </div>
+
+            <div class="filter-group">
+
+                <div class="filter-label-row">
+                <label>Usuario que cotizó</label>
+
+                <button
+                    type="button"
+                    class="select-all-button"
+                    (click)="clearSelectedUsers()">
+
+                    Limpiar
+
+                </button>
+                </div>
+
+                <div class="checkbox-search">
+                <input
+                    type="text"
+                    placeholder="Buscar usuario..."
+                    [(ngModel)]="userSearch">
+                </div>
+
+                <div class="checkbox-list">
+
+                @for (user of filteredUsers; track user.id) {
+
+                    <label class="checkbox-option">
+
+                    <input
+                        type="checkbox"
+                        [checked]="selectedUserIds.includes(user.id)"
+                        (change)="selectUser(user)">
+
+                    <span class="checkbox-box"></span>
+
+                    <span class="checkbox-label">
+                        {{ user.full_name }}
+                    </span>
+
+                    </label>
+
+                }
+
+                @if (filteredUsers.length === 0) {
+                    <div class="no-options">
+                    No se encontraron usuarios
+                    </div>
+                }
+
+                </div>
+            </div>
+
+            }
+
+        </section>
 
     </div>
 

@@ -140,3 +140,47 @@ export interface GroupEvaluationResult extends EvaluationResult {
   evaluation_type: 'group';
   products: IndividualEvaluationResult[];
 }
+
+
+
+export interface Quote {
+  id: string;
+  code: string;
+  municipality_name: string;
+  department_name: string;
+  subsegment_name: string;
+  product_name: string;
+  capacity: number | string;
+  contract_time: number;
+  created_by_name: string;
+  created_at: string;
+  suggested_price: EvaluationResult;
+  floor_price: EvaluationResult;
+}
+
+export interface QuoteFilters {
+  code?: string;
+  date_from?: string;
+  date_to?: string;
+  municipality?: string[];
+  department?: string[];
+  created_by?: number[];
+  product?: string[];
+  subsegment?: string[];
+
+  capacity_min?: number;
+  capacity_max?: number;
+
+}
+
+export interface QuoteUser {
+  id: number;
+  username: string;
+  first_name: string;
+  last_name: string;
+  full_name: string;
+  email: string;
+  area: string;
+  area_key: string;
+  cargo: string;
+}
