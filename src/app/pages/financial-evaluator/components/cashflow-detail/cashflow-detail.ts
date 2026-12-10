@@ -68,16 +68,9 @@ export class CashFlowDetail {
   }
 
   readonly rows: CashFlowRow[] = [
+    { key: 'nrc', label: 'Cargo de instalación', section: 'Ingresos', source: 'direct' },
+    { key: 'price', label: 'Precio', section: 'Ingresos', source: 'direct' },
     { key: 'income', label: 'Ingresos', section: 'Ingresos', source: 'direct' },
-
-    { key: 'eth_output', label: 'ETH Output', section: 'Desglose OPEX', source: 'opex' },
-    { key: 'oym', label: 'Operación y mantenimiento', section: 'Desglose OPEX', source: 'opex' },
-    { key: 'poles', label: 'Postes', section: 'Desglose OPEX', source: 'opex' },
-    { key: 'ducts', label: 'Ductos', section: 'Desglose OPEX', source: 'opex' },
-    { key: 'call_center', label: 'Call Center', section: 'Desglose OPEX', source: 'opex' },
-    { key: 'distribution', label: 'Distribución', section: 'Desglose OPEX', source: 'opex' },
-    { key: 'collection', label: 'Recaudo', section: 'Desglose OPEX', source: 'opex' },
-    { key: 'opex', label: 'OPEX total', section: 'Desglose OPEX', source: 'direct' },
 
     { key: 'gmf', label: 'GMF', section: 'Cargos', source: 'direct' },
     { key: 'fontic', label: 'FONTIC', section: 'Cargos', source: 'direct' },
@@ -85,8 +78,21 @@ export class CashFlowDetail {
     { key: 'cartera', label: 'Cartera', section: 'Cargos', source: 'direct' },
     { key: 'charges', label: 'Total cargos', section: 'Cargos', source: 'direct' },
 
+    { key: 'eth_output', label: 'Salida internet', section: 'Desglose OPEX', source: 'opex' },
+    { key: 'oym', label: 'Operación y mantenimiento', section: 'Desglose OPEX', source: 'opex' },
+    { key: 'poles', label: 'Postes', section: 'Desglose OPEX', source: 'opex' },
+    { key: 'ducts', label: 'Ductos', section: 'Desglose OPEX', source: 'opex' },
+    { key: 'call_center', label: 'Call Center', section: 'Desglose OPEX', source: 'opex' },
+    { key: 'distribution', label: 'Distribución', section: 'Desglose OPEX', source: 'opex' },
+    { key: 'collection', label: 'Recaudo', section: 'Desglose OPEX', source: 'opex' },
+    { key: 'commission', label: 'Comisión de venta', section: 'Desglose OPEX', source: 'opex' }, 
+    { key: 'operational_risk', label: 'Riesgo operacional', section: 'Desglose OPEX', source: 'opex' },
+    { key: 'opex_without_charges', label: 'OPEX sin cargos', section: 'Desglose OPEX', source: 'direct' },
+    { key: 'opex', label: 'OPEX total', section: 'Desglose OPEX', source: 'direct' },
+
     { key: 'web_capex', label: 'CAPEX de red', section: 'Desglose CAPEX', source: 'capex' },
     { key: 'initial_capex', label: 'CAPEX inicial', section: 'Desglose CAPEX', source: 'capex' },
+    { key: 'unforeseen_capex', label: 'Imprevistos en CAPEX', section: 'Desglose CAPEX', source: 'capex' },
     { key: 'capex', label: 'CAPEX total', section: 'Desglose CAPEX', source: 'direct' },
 
     { key: 'ebitda', label: 'EBITDA', section: 'Resultados', source: 'direct' },

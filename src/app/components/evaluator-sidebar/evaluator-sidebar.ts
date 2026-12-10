@@ -63,6 +63,9 @@ export class EvaluatorSidebar implements OnInit {
   // contractTime: number | null = null;
   // initialCapex = 0;
 
+  installationCharge: number = 0;
+  isDirect: boolean = true;
+
   constructor(
     private clientsState: ClientsState,
     private serviceOptionsService : ServiceOptionsService,
@@ -79,6 +82,7 @@ export class EvaluatorSidebar implements OnInit {
     this.contractTime = this.clientsState.evaluationContractTime;
     this.initialCapex = this.clientsState.evaluationInitialCapex;
     this.loadingServiceOptions = true;
+    
     this.serviceOptionsService
     .getServiceOptions()
     .pipe(
@@ -304,7 +308,8 @@ export class EvaluatorSidebar implements OnInit {
       capacity_mbps: this.capacityMbps,
       contract_time: this.contractTime,
       initial_capex: this.initialCapex ?? 0,
-      initial_income: 0
+      initial_income: this.installationCharge ?? 0,
+      is_direct : this.isDirect
     };
     this.evaluate.emit(request);
     this.aggregate.emit({

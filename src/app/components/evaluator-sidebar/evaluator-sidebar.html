@@ -278,20 +278,73 @@
               placeholder="Ej. 24">
           </div>
 
-          <!-- CAPEX -->
+          <!-- CAPEX ADICIONAL -->
           <div class="filter-group full-width">
             <div class="filter-label-row">
-              <label for="initialCapex">
-                CAPEX adicional
-              </label>
+              <label for="initialCapex">CAPEX adicional</label>
             </div>
 
             <input
               id="initialCapex"
               type="number"
               min="0"
-              [(ngModel)]="initialCapex">
+              [(ngModel)]="initialCapex"
+              placeholder="Ej. 500000">
           </div>
+
+          <!-- CARGO DE INSTALACIÓN -->
+          <div class="filter-group full-width">
+            <div class="filter-label-row">
+              <label for="installationCharge">Cargo de instalación</label>
+            </div>
+
+            <input
+              id="installationCharge"
+              type="number"
+              min="0"
+              [(ngModel)]="installationCharge"
+              placeholder="Ej. 150000">
+          </div>
+
+          <!-- EJECUTIVO COMERCIAL -->
+          <div class="filter-group full-width">
+            <div class="filter-label-row">
+              <label>Ejecutivo comercial</label>
+            </div>
+
+            <div class="commercial-selector">
+
+              <button
+                type="button"
+                class="commercial-option"
+                [class.active]="isDirect"
+                [attr.aria-pressed]="isDirect"
+                (click)="isDirect = true">
+
+                <span class="commercial-option-title">Directo</span>
+                <span class="commercial-option-description">
+                  Venta directa
+                </span>
+
+              </button>
+
+              <button
+                type="button"
+                class="commercial-option"
+                [class.active]="!isDirect"
+                [attr.aria-pressed]="!isDirect"
+                (click)="isDirect = false">
+
+                <span class="commercial-option-title">Agente</span>
+                <span class="commercial-option-description">
+                  Venta por canal
+                </span>
+
+              </button>
+
+            </div>
+          </div>
+
 
         </div>
 

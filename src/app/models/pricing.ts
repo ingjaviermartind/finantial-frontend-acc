@@ -12,6 +12,7 @@ export interface PricingRequest {
     initial_income: number;
     initial_capex?:number;
     price_per_mbps?: number;
+    is_direct : boolean;
 }
 
 export interface EvaluationResult { 
@@ -54,6 +55,8 @@ type DecimalValue = number | string;
 export interface CashFlowPeriod {
   period: number;
   // Ingresos
+  price:DecimalValue;
+  nrc:DecimalValue;
   income: DecimalValue;
   // Desglose OPEX
   opex_breakdown: Record<string, DecimalValue>;

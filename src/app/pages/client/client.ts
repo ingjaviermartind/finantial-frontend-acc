@@ -379,7 +379,8 @@ export class Client implements OnInit {
       subsegment_id: this.form.value.subsegment_sel,
       capacity_mbps: this.form.value.bandwidth,
       contract_time: this.form.value.contractTime,
-      initial_income: 0
+      initial_income: 0,
+      is_direct: true
     };
     this.showResults = false;
     this.pricingResult = undefined;
