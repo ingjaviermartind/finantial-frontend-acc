@@ -1,14 +1,13 @@
 <app-page-with-sidebar
     [(isExpanded)]="isFiltersExpanded">
-
     <app-evaluator-sidebar
         sidebar
+        context="project"
         [isExpanded]="isFiltersExpanded"
         buttonText="Agregar servicio"
         (aggregate)="addService($event)"
         (selectedDaneChange)="onSelectedDaneChange($event)">
     </app-evaluator-sidebar>
-
     <header page-header class="project-services-header">
         <div class="project-services-title">
         <h2>Servicios agregados al proyecto</h2>
@@ -25,7 +24,6 @@
         </strong>
         </div>
     </header>
-
     <main class="evaluacion-servicio-content">
         <section class="project-services-card">
             <!-- TABLA -->
@@ -52,7 +50,6 @@
                             <th class="col-actions">Acciones</th>
                         </tr>
                     </thead>
-
                     <tbody>
                         @if (services.length === 0) {
                             <tr>
@@ -77,7 +74,6 @@
                                             (change)="toggleServiceSelection(row)"
                                             [attr.aria-label]="'Seleccionar servicio ' + row.id">
                                     </td>
-
                                     <td>
                                         <strong>#{{ row.id }}</strong>
                                         @if (row.loading) {
@@ -86,17 +82,14 @@
                                             <span class="row-status error">Error</span>
                                         }
                                     </td>
-
                                     <td>
                                         <div class="service-location">
                                             <div class="location-main">
                                             {{ row.details.department.name }}
                                             </div>
-
                                             <div class="location-municipality">
                                             {{ row.details.municipality.name }}
                                             </div>
-
                                             <span
                                             class="dane-tag"
                                             [class.unprofitable-dane]="row.details.municipality.unprofitable">
@@ -104,31 +97,25 @@
                                             </span>
                                         </div>
                                     </td>
-
                                     <td>
                                         <div class="service-product">
                                             <div class="product-name">
                                             {{ row.details.product.product }}
                                             </div>
-
                                             <div class="plan-name">
                                             Subsegmento: {{ row.details.subsegment.name }}
                                             </div>
-
                                             <span class="family-tag">
                                             Tipo: {{ row.details.product.product_type }}
                                             </span>
                                         </div>
                                     </td>
-
                                     <td class="text-right">
                                         {{ row.request.capacity_mbps | number:'1.0-2' }} Mbps
                                     </td>
-
                                     <td class="text-center">
                                         {{ row.request.contract_time }}
                                     </td>
-
                                     <!-- PRECIO PREDECIDO -->
                                     <td class="text-right">
                                         @if (row.loading) {
@@ -139,7 +126,6 @@
                                                     {{ row.result.predicted.price_monthly
                                                         | currency:'COP':'symbol-narrow':'1.0-0' }}
                                                 </span>
-
                                                 <span
                                                     class="price-tag"
                                                     [class.price-tag-low]="row.result.predicted.price_per_mbps < 1500">
@@ -154,7 +140,6 @@
                                             <span class="price-muted">—</span>
                                         }
                                     </td>
-
                                     <!-- PRECIO PISO -->
                                     <td class="text-right">
                                         @if (row.loading) {
@@ -165,7 +150,6 @@
                                                     {{ row.result.floor.price_monthly
                                                         | currency:'COP':'symbol-narrow':'1.0-0' }}
                                                 </span>
-
                                                 <span
                                                     class="price-tag"
                                                     [class.price-tag-low]="row.result.floor.price_per_mbps < 1500">
@@ -180,7 +164,6 @@
                                             <span class="price-muted">—</span>
                                         }
                                     </td>
-
                                     <td class="text-right">
                                         @if (row.priceResult) {
                                             <div class="price-cell">
@@ -188,18 +171,15 @@
                                                     {{ row.priceResult.price_monthly
                                                         | currency:'COP':'symbol-narrow':'1.0-0' }}
                                                 </span>
-
                                                 <span
                                                     class="price-tag"
                                                     [class.price-tag-low]="row.priceResult.price_per_mbps < 1500">
                                                     {{ row.priceResult.price_per_mbps
                                                         | currency:'COP':'symbol-narrow':'1.0-0' }}/Mbps
                                                 </span>
-
                                                 @if (!row.priceResult.approved) {
                                                     <span class="viability-warning">No viable</span>
                                                 }
-
                                                 <button
                                                     type="button"
                                                     class="change-price-link"
@@ -209,10 +189,8 @@
                                             </div>
                                         } @else {
                                             <span class="price-muted">Sin evaluar</span>
-
                                             <div class="assigned-price">
                                                 <label>COP/Mbps</label>
-
                                                 <input
                                                     type="number"
                                                     min="0"
@@ -224,7 +202,6 @@
                                                             : +$any($event.target).value
                                                     )"
                                                     [disabled]="row.loadingPrice || row.loading">
-
                                                 <button
                                                     type="button"
                                                     (click)="evaluateServicePrice(row)"
@@ -239,7 +216,6 @@
                                             </div>
                                         }
                                     </td>
-
                                     <td class="text-center">
                                         <button
                                             type="button"
@@ -253,40 +229,28 @@
                             }
                         }
                     </tbody>
-
                 </table>
-
             </div>
-
         </section>
-
         <!-- ================================================= -->
         <!-- RESULTADO DE EVALUACIÓN DEL PROYECTO              -->
         <!-- ================================================= -->
-
         <section class="project-evaluation-panel">
-
             @if (consolidatedResult) {
-
                 <div class="consolidated-result">
-
                     <!-- ENCABEZADO DEL RESULTADO -->
                     <header class="consolidated-result-header">
-
                         <div class="result-heading">
                             <span class="result-eyebrow">ANÁLISIS FINANCIERO</span>
                             <h2>Resultados de la evaluación</h2>
                             <p>Desempeño financiero consolidado y detalle por producto.</p>
                         </div>
-
                         <div class="result-actions">
-
                             <button
                                 type="button"
                                 class="result-action-link"
                                 (click)="evaluateConsolidation()"
                                 [disabled]="loadingConsolidation || services.length === 0">
-
                                 @if (loadingConsolidation) {
                                     <span class="loading-spinner"></span>
                                     Recalculando...
@@ -294,24 +258,17 @@
                                     <span class="action-icon">↻</span>
                                     Recalcular
                                 }
-
                             </button>
-
                             <button
                                 type="button"
                                 class="result-action-link result-action-danger"
                                 (click)="clearConsolidatedResult()"
                                 [disabled]="loadingConsolidation">
-
                                 <span class="action-icon">×</span>
                                 Limpiar resultado
-
                             </button>
-
                         </div>
-
                     </header>
-
                     <!-- RESULTADO GLOBAL -->
                     <section class="consolidated-summary">
                         <div class="summary-header">
@@ -330,7 +287,6 @@
                             </span>
                         </div>
                         <div class="summary-grid">
-
                             <article class="summary-metric">
                                 <span class="metric-label">Ingreso mensual</span>
                                 <strong>
@@ -339,10 +295,8 @@
                                 </strong>
                                 <small>Ingreso recurrente total</small>
                             </article>
-
                             <!-- SOLO ACCESO DETALLADO -->
                             @if (isDetailed) {
-
                                 <article class="summary-metric">
                                     <span class="metric-label">Margen</span>
                                     <strong>
@@ -350,7 +304,6 @@
                                     </strong>
                                     <small>Margen del proyecto</small>
                                 </article>
-
                                 <article class="summary-metric metric-highlight">
                                     <span class="metric-label">VPN</span>
                                     <strong>
@@ -359,7 +312,6 @@
                                     </strong>
                                     <small>Valor presente neto</small>
                                 </article>
-
                                 <article class="summary-metric">
                                     <span class="metric-label">Payback</span>
                                     <strong>
@@ -369,7 +321,6 @@
                                     </strong>
                                     <small>Tiempo de recuperación</small>
                                 </article>
-
                                 <article class="summary-metric">
                                     <span class="metric-label">Recuperación</span>
                                     <strong>
@@ -377,7 +328,6 @@
                                     </strong>
                                     <small>Porcentaje de recuperación</small>
                                 </article>
-
                                 <article class="summary-metric">
                                     <span class="metric-label">TIR</span>
                                     <strong>
@@ -387,7 +337,6 @@
                                     </strong>
                                     <small>Tasa interna de retorno</small>
                                 </article>
-
                                 <article class="summary-metric">
                                     <span class="metric-label">CAPEX</span>
                                     <strong>
@@ -396,7 +345,6 @@
                                     </strong>
                                     <small>Inversión inicial</small>
                                 </article>
-
                                 <article class="summary-metric">
                                     <span class="metric-label">OPEX mensual</span>
                                     <strong>
@@ -405,20 +353,12 @@
                                     </strong>
                                     <small>Costos operativos</small>
                                 </article>
-
                             }
-
-
-                            
-
                         </div>
-
                     </section>
-
                     <!-- RESULTADOS INDIVIDUALES -->
                     @if (isDetailed) {
                         <section class="individual-results">
-
                             <div class="individual-results-header">
                                 <div>
                                     <h3>Evaluación individual de productos</h3>
@@ -427,17 +367,13 @@
                                         servicio en el proyecto consolidado.
                                     </p>
                                 </div>
-
                                 <span class="individual-results-count">
                                     {{ consolidatedResult.products.length }}
                                     productos
                                 </span>
                             </div>
-
                             <div class="individual-results-table-wrapper">
-
                                 <table class="individual-results-table">
-
                                     <thead>
                                         <tr>
                                             <th>Producto / segmento</th>
@@ -450,13 +386,9 @@
                                             <th class="text-right">TIR</th>
                                         </tr>
                                     </thead>
-
                                     <tbody>
-
                                         @for (result of consolidatedResult.products; track $index) {
-
                                             <tr [class.individual-not-approved]="!result.approved">
-
                                                 <!-- PRODUCTO -->
                                                 <td>
                                                     <div class="result-product-cell">
@@ -473,7 +405,6 @@
                                                         </span>
                                                     </div>
                                                 </td>
-
                                                 <!-- CAPACIDAD -->
                                                 <td class="text-right">
                                                     <strong class="table-number">
@@ -482,7 +413,6 @@
                                                     </strong>
                                                     <small class="table-unit">Mbps</small>
                                                 </td>
-
                                                 <!-- INGRESO MENSUAL -->
                                                 <td class="text-right">
                                                     <div class="individual-income-cell">
@@ -490,18 +420,15 @@
                                                             {{ result.price_monthly
                                                                 | currency:'COP':'symbol-narrow':'1.0-0' }}
                                                         </strong>
-
                                                         <span class="price-tag">
                                                             {{ result.price_per_mbps
                                                                 | currency:'COP':'symbol-narrow':'1.0-0' }}/Mbps
                                                         </span>
                                                     </div>
                                                 </td>
-
                                                 <!-- COSTOS -->
                                                 <td class="text-right">
                                                     <div class="individual-cost-cell">
-
                                                         <div>
                                                             <span class="cost-label">CAPEX</span>
                                                             <strong>
@@ -509,7 +436,6 @@
                                                                     | currency:'COP':'symbol-narrow':'1.0-0' }}
                                                             </strong>
                                                         </div>
-
                                                         <div>
                                                             <span class="cost-label">OPEX total</span>
                                                             <strong>
@@ -517,23 +443,19 @@
                                                                     | currency:'COP':'symbol-narrow':'1.0-0' }}
                                                             </strong>
                                                         </div>
-
                                                         <small>
                                                             OPEX mensual:
                                                             {{ result.opex_m
                                                                 | currency:'COP':'symbol-narrow':'1.0-0' }}
                                                         </small>
-
                                                     </div>
                                                 </td>
-
                                                 <!-- FACTOR DE COSTO -->
                                                 <td class="text-center cost-factor-column">
                                                     <span class="cost-factor-tag">
                                                         {{ result.cost_factor * 100 | number:'1.1-2' }}%
                                                     </span>
                                                 </td>
-
                                                 <!-- VPN -->
                                                 <td class="text-right">
                                                     <div class="vpn-margin-cell">
@@ -545,7 +467,6 @@
                                                         </span>
                                                     </div>
                                                 </td>
-
                                                 <!-- PAYBACK -->
                                                 <td class="text-right">
                                                     <div class="payback-cell">
@@ -554,14 +475,12 @@
                                                                 ? (result.payback | number:'1.1-2') + ' meses'
                                                                 : 'N/A' }}
                                                         </strong>
-
                                                         <span class="payback-tag">
                                                             {{ result.payback_percent * 100
                                                                 | number:'1.1-1' }}%
                                                         </span>
                                                     </div>
                                                 </td>
-
                                                 <!-- TIR -->
                                                 <td class="text-right">
                                                     <strong class="table-number">
@@ -570,30 +489,19 @@
                                                             : 'N/A' }}
                                                     </strong>
                                                 </td>
-
                                             </tr>
-
                                         }
-
                                     </tbody>
-
                                 </table>
-
                             </div>
-
                         </section>
                     }
-
                 </div>
-
             } @else {
-
                 <!-- ESTADO PREVIO A LA EVALUACIÓN -->
                 <div class="evaluation-empty-state">
-
                     <!-- Decoración de fondo -->
                     <div class="evaluation-network"></div>
-
                     <!-- Ícono -->
                     <div class="evaluation-icon">
                         <svg viewBox="0 0 24 24" fill="none"
@@ -610,43 +518,35 @@
                             <line x1="8" y1="18" x2="8.01" y2="18"/>
                             <line x1="12" y1="18" x2="12.01" y2="18"/>
                         </svg>
-
                         <span class="evaluation-icon-count">
                             {{ services.length }}
                         </span>
                     </div>
-
                     <!-- Etapa -->
                     <span class="evaluation-stage">
                         ETAPA DE PRE-EVALUACIÓN COMPLETA
                     </span>
-
                     <!-- Título -->
                     <h2>Proyecto Listo para Evaluación Financiera</h2>
-
                     <!-- Descripción -->
                     <p class="evaluation-description">
                         Todos los servicios agregados están listos para ser evaluados como un solo proyecto.
                         Ejecuta el modelo para conocer cuánto cuesta implementarlo, cuánto puede generar,
                         en cuánto tiempo se recupera la inversión y si el proyecto es financieramente viable.
                     </p>
-
                     <!-- Error -->
                     @if (consolidationError) {
                         <div class="evaluation-error">
                             {{ consolidationError }}
                         </div>
                     }
-
                     <!-- Acciones -->
                     <div class="evaluation-actions">
-
                         <button
                             type="button"
                             class="evaluate-project-btn"
                             [disabled]="services.length === 0 || loadingConsolidation"
                             (click)="evaluateConsolidation()">
-
                             @if (loadingConsolidation) {
                                 <span class="loading-spinner"></span>
                                 Evaluando proyecto...
@@ -654,28 +554,20 @@
                                 <span class="evaluate-icon">ϟ</span>
                                 Ejecutar Modelo Financiero Consolidado
                             }
-
                         </button>
-
                         <!-- <button
                             type="button"
                             class="assumptions-btn">
                             <span>ⓘ</span>
                             Ver supuestos macroeconómicos
                         </button> -->
-
                     </div>
-
                     <span class="evaluation-footnote">
                         {{ services.length }} servicios incluidos
                         · {{ totalCapacity | number:'1.0-2' }} Mbps de capacidad total
                     </span>
-
                 </div>
             }
-
         </section>
-
     </main>
-
 </app-page-with-sidebar>

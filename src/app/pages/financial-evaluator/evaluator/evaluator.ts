@@ -18,6 +18,8 @@ import { PageWithSidebar } from '../../../layouts/page-with-sidebar/page-with-si
 
 import { CashFlowDetail } from '../components/cashflow-detail/cashflow-detail';
 
+import { EvaluatorState } from '../../../services/evaluator/evaluator.state';
+
 Chart.register(...registerables);
 
 interface PriceMarker {
@@ -55,11 +57,42 @@ export class Evaluator implements OnDestroy {
   isFiltersExpanded = true;
   loadingCalculation = false;
   loadingPriceEvaluation = false;
-  pricingResult: PricingResponse | undefined;
-  priceToEvaluate: number | null = null;
 
-  priceEvaluationResult: EvaluationResult | undefined;
-  private lastPricingRequest: PricingRequest | undefined;
+  get pricingResult(): PricingResponse | undefined {
+    return this.evaluatorState.snapshot.pricingResult;
+  }
+
+  set pricingResult(value: PricingResponse | undefined) {
+    this.evaluatorState.update({ pricingResult: value });
+  }
+
+  get priceToEvaluate(): number | null {
+    return this.evaluatorState.snapshot.priceToEvaluate;
+  }
+
+  set priceToEvaluate(value: number | null) {
+    this.evaluatorState.update({ priceToEvaluate: value });
+  }
+
+  get priceEvaluationResult(): EvaluationResult | undefined {
+    return this.evaluatorState.snapshot.priceResult;
+  }
+
+  set priceEvaluationResult(value: EvaluationResult | undefined) {
+    this.evaluatorState.update({ priceResult: value });
+  }
+
+  private get lastPricingRequest(): PricingRequest | undefined {
+    return this.evaluatorState.snapshot.lastRequest;
+  }
+
+  private set lastPricingRequest(value: PricingRequest | undefined) {
+    if (value) {
+      this.evaluatorState.saveRequest(value);
+    } else {
+      this.evaluatorState.update({ lastRequest: undefined });
+    }
+  }
 
   selectedMunicipality: municipality | null = null;
 
@@ -75,7 +108,7 @@ export class Evaluator implements OnDestroy {
   selectedCashFlowDetail: 'suggested' | 'floor' | 'evaluated' = 'suggested';
 
   constructor(
-    private clientsState: ClientsState,
+    private evaluatorState : EvaluatorState,
     private pricingService : PricingService
   ) {}
 
@@ -84,12 +117,12 @@ export class Evaluator implements OnDestroy {
     this.priceComparisonChart?.destroy();
   }
 
-  ngOnInit(): void {
-    this.pricingResult = this.clientsState.evaluationPricingResult;
-    this.lastPricingRequest = this.clientsState.evaluationLastRequest;
-    this.priceToEvaluate = this.clientsState.evaluationPriceToEvaluate;
-    this.priceEvaluationResult = this.clientsState.evaluationPriceResult;
-  }
+  // ngOnInit(): void {
+  //   this.pricingResult = this.clientsState.evaluationPricingResult;
+  //   this.lastPricingRequest = this.clientsState.evaluationLastRequest;
+  //   this.priceToEvaluate = this.clientsState.evaluationPriceToEvaluate;
+  //   this.priceEvaluationResult = this.clientsState.evaluationPriceResult;
+  // }
 
   private normalizeDane(value: unknown): string {
     return String(value ?? '').trim().padStart(5, '0');
@@ -108,12 +141,12 @@ export class Evaluator implements OnDestroy {
     this.selectedCashFlow = 'suggested';
 
     this.lastPricingRequest = {...request};
-    this.clientsState.saveEvaluationRequest(request);
+    this.lastPricingRequest = { ...request };
     this.pricingResult = undefined;
     this.updateCashFlowChart();
     this.priceEvaluationResult = undefined;
     this.priceToEvaluate = null;
-    this.clientsState.saveEvaluationPrice(null, undefined);
+    this.evaluatorState.savePriceEvaluation(null, undefined);
     this.loadingCalculation = true;
     this.pricingService.evaluate(request).pipe(
       finalize(() => {
@@ -122,7 +155,7 @@ export class Evaluator implements OnDestroy {
     ).subscribe({
       next : response => {
         this.pricingResult = response;
-        this.clientsState.saveEvaluationResult(response);
+        this.evaluatorState.saveResult(response);
         requestAnimationFrame(() => {
           this.detectLabelOverlaps();
         });
@@ -158,7 +191,10 @@ export class Evaluator implements OnDestroy {
         this.priceEvaluationResult = response;
         this.updateCashFlowChart();
         console.log(response);
-        this.clientsState.saveEvaluationPrice(this.priceToEvaluate, response);
+        this.evaluatorState.savePriceEvaluation(
+          this.priceToEvaluate,
+          response
+        );
       },
       error: err => {
         console.error('Error evaluando precio:', err);

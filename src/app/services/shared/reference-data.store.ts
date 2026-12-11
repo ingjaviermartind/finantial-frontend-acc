@@ -1,6 +1,6 @@
 
 import { Injectable } from '@angular/core';
-import { Observable, shareReplay, map, of } from 'rxjs';
+import { Observable, shareReplay, map, of, forkJoin } from 'rxjs';
 
 import { Department } from '../department';
 import { Municipality } from '../municipality';
@@ -119,4 +119,26 @@ export class ReferenceDataStore {
     this.subsegments$ = undefined;
     this.serviceOptions$ = undefined;
   }
+
+  preloadCommonData(): Observable<unknown> {
+    return forkJoin({
+      departments: this.getDepartments(),
+      products: this.getProducts(),
+      subsegments: this.getSubsegments()
+    });
+  }
+
+  preloadEvaluatorData(): Observable<unknown> {
+    return forkJoin({
+      ...{
+        serviceOptions: this.getServiceOptions()
+      },
+      ...{
+        departments: this.getDepartments(),
+        products: this.getProducts(),
+        subsegments: this.getSubsegments()
+      }
+    });
+  }
+
 }

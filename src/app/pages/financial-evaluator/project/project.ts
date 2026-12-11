@@ -6,6 +6,7 @@ import { PageWithSidebar } from '../../../layouts/page-with-sidebar/page-with-si
 import { PricingService } from '../../../services/pricing';
 import { finalize } from 'rxjs';
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
+import { ProjectState } from '../../../services/projects/project.state';
 
 @Component({
   selector: 'app-project',
@@ -13,19 +14,46 @@ import { CurrencyPipe, DecimalPipe } from '@angular/common';
   templateUrl: './project.html',
   styleUrl: './project.scss',
 })
+
 export class Project {
+
   isFiltersExpanded = true;
   selectedMunicipality: municipality | null = null;
 
-  services: ProjectServiceRow[] = [];
+  get services(): ProjectServiceRow[] {
+    return this.projectState.snapshot.services;
+  }
 
-  private nextServiceId = 0;
+  set services(value: ProjectServiceRow[]) {
+    this.projectState.saveServices(value);
+  }
 
+  private get nextServiceId(): number {
+    return this.projectState.snapshot.nextServiceId;
+  }
+
+  private set nextServiceId(value: number) {
+    this.projectState.update({ nextServiceId: value });
+  }
+
+  get consolidatedResult(): GroupEvaluationResult | null {
+    return this.projectState.snapshot.consolidatedResult;
+  }
+
+  set consolidatedResult(value: GroupEvaluationResult | null) {
+    this.projectState.update({ consolidatedResult: value });
+  }
+  get consolidationError(): string | null {
+    return this.projectState.snapshot.consolidationError;
+  }
+
+  set consolidationError(value: string | null) {
+    this.projectState.update({ consolidationError: value });
+  }
   loadingConsolidation = false;
-  consolidatedResult: GroupEvaluationResult | null = null;
-  consolidationError: string | null = null;
 
   constructor(
+    private projectState : ProjectState,
     private pricingService: PricingService
   ) {}
 
@@ -169,8 +197,7 @@ export class Project {
   }
 
   private invalidateConsolidation(): void {
-    this.consolidatedResult = null;
-    this.consolidationError = null;
+    this.projectState.invalidateConsolidation();
   }
 
   enablePriceEditing(row: ProjectServiceRow): void {

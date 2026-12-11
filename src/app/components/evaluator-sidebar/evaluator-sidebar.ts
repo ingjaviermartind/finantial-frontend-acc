@@ -6,27 +6,22 @@ import {
   OnInit
 } from '@angular/core';
 
-import { finalize, Observable, of, catchError, map, tap } from 'rxjs';
+import { finalize, Observable, of, catchError, tap } from 'rxjs';
 import { FormsModule } from '@angular/forms';
-
-import { ClientsState } from '../../services/clients-state';
-import { ServiceOptionsService } from '../../services/service-options';
-import { ActiveService, SelectedDaneLocation } from '../../models/services';
-
-import { ClientSubsegmentService } from '../../services/subsegments';
 import { Subsegment } from '../../models/subsegment';
-
-import { ProductCatalogService } from '../../services/product-catalog';
 import { ProductCatalog } from '../../models/product-catalog';
-import { Department } from '../../services/department';
-import { Municipality } from '../../services/municipality';
 import { department, municipality } from '../../models/location';
 import { ServiceOption } from '../../models/services';
-import {
-  PricingRequest,
-  PricingResponse
-} from '../../models/pricing';
+
+import {PricingRequest} from '../../models/pricing';
 import { SidebarShell } from '../../layouts/sidebar-shell/sidebar-shell';
+import { ReferenceDataStore } from '../../services/shared/reference-data.store';
+import { EvaluatorState } from '../../services/evaluator/evaluator.state';
+import { ProjectState } from '../../services/projects/project.state';
+
+import { SidebarFormState } from '../../services/state/sidebar-form.state';
+
+export type EvaluatorContext = 'evaluator' | 'project';
 
 @Component({
   selector: 'app-evaluator-sidebar',
@@ -40,22 +35,43 @@ import { SidebarShell } from '../../layouts/sidebar-shell/sidebar-shell';
 })
 export class EvaluatorSidebar implements OnInit {
 
+  
+
   @Input() isExpanded = true;
   @Input() buttonText = 'Evaluar';
+  @Input() context: EvaluatorContext = 'evaluator';
   @Output() evaluate = new EventEmitter<PricingRequest>();
   @Output() aggregate = new EventEmitter<any>();
   @Output() selectedDaneChange = new EventEmitter<municipality | null>();
+  
 
   serviceSearch = '';
 
   serviceOptions: ServiceOption[] = [];
-  selectedService: ServiceOption | null = null;
+  get selectedService(): ServiceOption | null {
+    return this.currentState.selectedService;
+  }
+
+  set selectedService(value: ServiceOption | null) {
+    this.updateCurrentState({ selectedService: value });
+  }
   subsegments: Subsegment[] = [];
   products: ProductCatalog[] = [];
   departments: department[] = [];
   municipalities: municipality[] = [];
-  selectedDepartmentId : string | null = null;
-  selectedMunicipalityId : string | null = null;
+  get selectedDepartmentId(): string | null {
+    return this.currentState.selectedDepartmentId;
+  }
+  set selectedDepartmentId(value: string | null) {
+    this.updateCurrentState({ selectedDepartmentId: value });
+  }
+  get selectedMunicipalityId(): string | null {
+    return this.currentState.selectedMunicipalityId;
+  }
+
+  set selectedMunicipalityId(value: string | null) {
+    this.updateCurrentState({ selectedMunicipalityId: value });
+  }
 
   loadingServiceOptions = false;
 
@@ -63,28 +79,31 @@ export class EvaluatorSidebar implements OnInit {
   // contractTime: number | null = null;
   // initialCapex = 0;
 
-  installationCharge: number = 0;
-  isDirect: boolean = true;
+  get installationCharge(): number {
+    return this.currentState.installationCharge;
+  }
+
+  set installationCharge(value: number) {
+    this.updateCurrentState({ installationCharge: value });
+  }
+
+  get isDirect(): boolean {
+    return this.currentState.isDirect;
+  }
+
+  set isDirect(value: boolean) {
+    this.updateCurrentState({ isDirect: value });
+  }
 
   constructor(
-    private clientsState: ClientsState,
-    private serviceOptionsService : ServiceOptionsService,
-    private clientSubsegmentService: ClientSubsegmentService,
-    private productCatalogService : ProductCatalogService,
-    private departmentService : Department,
-    private municipalityService : Municipality
+    private referenceData : ReferenceDataStore,
+    private evaluatorState: EvaluatorState,
+    private projectState: ProjectState
   ) {}
 
   ngOnInit(): void {
-    this.selectedDepartmentId = this.clientsState.selectedEvaluationDepartmentId;
-    this.selectedMunicipalityId = this.clientsState.selectedEvaluationMunicipalityId;
-    this.capacityMbps = this.clientsState.evaluationCapacityMbps;
-    this.contractTime = this.clientsState.evaluationContractTime;
-    this.initialCapex = this.clientsState.evaluationInitialCapex;
     this.loadingServiceOptions = true;
-    
-    this.serviceOptionsService
-    .getServiceOptions()
+    this.referenceData.getServiceOptions()
     .pipe(
       finalize(() => {
         this.loadingServiceOptions = false;
@@ -99,94 +118,92 @@ export class EvaluatorSidebar implements OnInit {
         this.serviceOptions = [];
       }
     });
-    this.clientSubsegmentService
-      .getAll()
-      .subscribe({
-        next: data => {
-          this.subsegments = [...data].sort(
-            (a, b) => a.name.localeCompare(b.name)
-          );
-        },
-        error: err => {
-          console.error(
-            'Error cargando subsegmentos:',
-            err
-          );
-        }
-      });
-    this.productCatalogService
-    .getAll()
+    this.referenceData.getSubsegments()
     .subscribe({
       next: data => {
-        this.products = [...data].sort(
-          (a, b) => a.product.localeCompare(b.product)
-        );
+        this.subsegments = data;
       },
       error: err => {
-        console.error(
-          'Error cargando productos:',
-          err
-        );
+        console.error('Error cargando subsegmentos:', err);
+        this.subsegments = [];
+      }
+    });
+    this.referenceData.getProducts()
+    .subscribe({
+      next: data => {
+        this.products = data;
+      },
+      error: err => {
+        console.error('Error cargando productos:', err);
+        this.products = [];
       }
     });
 
-    this.departmentService
-    .getDepartments()
+    this.referenceData.getDepartments()
     .subscribe({
       next: data => {
-        this.departments = [...data].sort(
-          (a, b) => a.name.localeCompare(b.name)
-        );
+        this.departments = data;
 
         if (this.selectedDepartmentId) {
-          this.loadMunicipalities(this.selectedDepartmentId).subscribe();
+          this.loadMunicipalities(this.selectedDepartmentId)
+            .subscribe(() => {
+              this.emitSelectedDaneMunicipality();
+            });
         }
       },
       error: err => {
-        console.error(
-          'Error cargando departamentos:',
-          err
-        );
+        console.error('Error cargando departamentos:', err);
+        this.departments = [];
       }
     });
 
+  }
+
+  private get currentState(): SidebarFormState {
+    return this.context === 'project'
+      ? this.projectState.snapshot
+      : this.evaluatorState.snapshot;
+  }
+
+  private updateCurrentState(patch: Partial<SidebarFormState>): void {
+    if (this.context === 'project') {
+      this.projectState.update(patch);
+    } else {
+      this.evaluatorState.update(patch);
+    }
   }
 
 
   loadMunicipalities(departmentId: string): Observable<municipality[]> {
-    return this.municipalityService
-      .getByDepartments([departmentId])
-      .pipe(
-        map(data =>
-          [...data].sort((a, b) => a.name.localeCompare(b.name))
-        ),
-        tap(data => {
-          this.municipalities = data;
-        }),
-        catchError(err => {
-          console.error('Error cargando municipios:', err);
-          this.municipalities = [];
-          return of([]);
-        })
-      );
+    return this.referenceData
+    .getMunicipalities([departmentId])
+    .pipe(
+      tap(data => {
+        this.municipalities = data;
+      }),
+      catchError(err => {
+        console.error('Error cargando municipios:', err);
+        this.municipalities = [];
+        return of([]);
+      })
+    );
   }
 
-  onDepartmentChange(departmentId: string) : void {
+  onDepartmentChange(departmentId: string): void {
     this.selectedDepartmentId = departmentId || null;
     this.selectedMunicipalityId = null;
     this.municipalities = [];
-    this.clientsState.selectedEvaluationDepartmentId = this.selectedDepartmentId;
-    this.clientsState.selectedEvaluationMunicipalityId = null;
-    this.clientsState.selectedService = null;
+
     this.selectedDaneChange.emit(null);
-    if (this.selectedDepartmentId) 
-      this.loadMunicipalities(this.selectedDepartmentId).subscribe();
+
+    if (this.selectedDepartmentId) {
+    this.loadMunicipalities(this.selectedDepartmentId)
+      .subscribe(() => this.emitSelectedDaneMunicipality());
+    }
   }
 
   onMunicipalityChange(municipalityId: string | null): void {
     this.selectedMunicipalityId = municipalityId || null;
-    this.clientsState.selectedEvaluationMunicipalityId = this.selectedMunicipalityId;
-    this.clientsState.selectedService = null;
     this.emitSelectedDaneMunicipality();
   }
 
@@ -201,21 +218,23 @@ export class EvaluatorSidebar implements OnInit {
     this.selectedDaneChange.emit(SelectedMunicipality);
   }
 
-  get services(): ActiveService[] {
-    return this.clientsState.services;
-  }
+  // get services(): ActiveService[] {
+  //   return this.clientsState.services;
+  // }
 
-
-  get selectedSubsegment(): string | null {
-    return this.clientsState.selectedSubsegment;
-  }
 
   get selectedProduct(): string | null {
-    return this.clientsState.selectedProduct;
+    return this.currentState.selectedProduct;
+  }
+
+  get selectedSubsegment(): string | null {
+    return this.currentState.selectedSubsegment;
   }
 
   onProductChange(product: string): void {
-    this.clientsState.selectedProduct = product || null;
+    this.updateCurrentState({
+      selectedProduct: product || null
+    });
   }
 
   searchServices(value: string): ServiceOption[] {
@@ -234,16 +253,14 @@ export class EvaluatorSidebar implements OnInit {
   selectService(service: ServiceOption): void {
     this.selectedService = service;
     // Cargar producto y subsegmento
-    this.clientsState.selectedSubsegment = service.nvosubsegmento?.trim() || null;
-    this.clientsState.selectedProduct = service.producto?.trim() || null;
+    this.updateCurrentState({
+      selectedSubsegment: service.nvosubsegmento?.trim() || null,
+      selectedProduct: service.producto?.trim() || null
+    });
     // Cargar capacidad
-    const capacity = service.capacidadbps !== null
-      ? Number(service.capacidadbps)
-      : null;
-    this.capacityMbps =
-      capacity !== null && Number.isFinite(capacity)
-        ? capacity
-        : null;
+    const capacity = service.capacidadbps !== null ? Number(service.capacidadbps) : null;
+    this.capacityMbps = capacity !== null && Number.isFinite(capacity) ? capacity : null;
+
     // Buscar departamento
     const department = this.departments.find(
       d => d.name.trim().toLowerCase() ===
@@ -253,16 +270,13 @@ export class EvaluatorSidebar implements OnInit {
       this.selectedDepartmentId = null;
       this.selectedMunicipalityId = null;
       this.municipalities = [];
-      this.clientsState.selectedEvaluationDepartmentId = null;
-      this.clientsState.selectedEvaluationMunicipalityId = null;
       this.selectedDaneChange.emit(null);
       return;
     }
 
     this.selectedDepartmentId = department.id;
     this.selectedMunicipalityId = null;
-    this.clientsState.selectedEvaluationDepartmentId = department.id;
-    this.clientsState.selectedEvaluationMunicipalityId = null;
+
     // Cargar municipios y seleccionar por código DANE
     this.loadMunicipalities(department.id).subscribe(municipalities => {
       const serviceDane = this.normalizeDane(service.codigo_dane);
@@ -271,23 +285,19 @@ export class EvaluatorSidebar implements OnInit {
       );
       if (!municipality) {
         this.selectedMunicipalityId = null;
-        this.clientsState.selectedEvaluationMunicipalityId = null;
         this.selectedDaneChange.emit(null);
-        console.warn(
-          `No se encontró el municipio con DANE ${serviceDane}`
-        );
+        console.warn(`No se encontró el municipio con DANE ${serviceDane}`);
         return;
       }
       this.selectedMunicipalityId = municipality.id;
-      this.clientsState.selectedEvaluationMunicipalityId =
-        municipality.id;
       this.emitSelectedDaneMunicipality();
     });
   }
 
   onSubsegmentChange(subsegment: string): void {
-    this.clientsState.selectedSubsegment =
-      subsegment || null;
+    this.updateCurrentState({
+      selectedSubsegment: subsegment || null
+    });
   }
 
   evaluateService(): void {
@@ -324,17 +334,18 @@ export class EvaluatorSidebar implements OnInit {
   clearSelection(): void {
     this.serviceSearch = '';
     this.selectedService = null;
-    this.clientsState.selectedService = null;
-    this.clientsState.selectedSubsegment = null;
-    this.clientsState.selectedProduct = null;
-    this.clientsState.selectedEvaluationDepartmentId = null;
-    this.clientsState.selectedEvaluationMunicipalityId = null;
-    this.selectedDepartmentId = null;
-    this.selectedMunicipalityId = null;
     this.municipalities = [];
-    this.capacityMbps = null;
-    this.contractTime = null;
-    this.initialCapex = 0;
+    this.updateCurrentState({
+      selectedSubsegment: null,
+      selectedProduct: null,
+      selectedDepartmentId: null,
+      selectedMunicipalityId: null,
+      capacityMbps: null,
+      contractTime: null,
+      initialCapex: 0,
+      installationCharge: 0,
+      isDirect: true
+    });
     this.selectedDaneChange.emit(null);
   }
 
@@ -348,32 +359,34 @@ export class EvaluatorSidebar implements OnInit {
       this.capacityMbps !== null ||
       this.contractTime !== null ||
       this.initialCapex !== 0 ||
+      this.installationCharge !== 0 ||
+      !this.isDirect ||
       this.serviceSearch
     );
   }
 
   get capacityMbps(): number | null {
-    return this.clientsState.evaluationCapacityMbps;
+    return this.currentState.capacityMbps;
   }
 
   set capacityMbps(value: number | null) {
-    this.clientsState.evaluationCapacityMbps = value;
+    this.updateCurrentState({ capacityMbps: value });
   }
 
   get contractTime(): number | null {
-    return this.clientsState.evaluationContractTime;
+    return this.currentState.contractTime;
   }
 
   set contractTime(value: number | null) {
-    this.clientsState.evaluationContractTime = value;
+    this.updateCurrentState({ contractTime: value });
   }
 
   get initialCapex(): number {
-    return this.clientsState.evaluationInitialCapex;
+    return this.currentState.initialCapex;
   }
 
   set initialCapex(value: number) {
-    this.clientsState.evaluationInitialCapex = value;
+    this.updateCurrentState({ initialCapex: value });
   }
 
   get canEvaluate(): boolean {

@@ -15,6 +15,7 @@
 
     <app-evaluator-sidebar
         sidebar
+        context="evaluator"
         [isExpanded]="isFiltersExpanded"
         (evaluate)="evaluateService($event)"
         (selectedDaneChange)="onSelectedDaneChange($event)"
