@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { EvaluatorSidebar } from '../../../components/evaluator-sidebar/evaluator-sidebar';
 import { municipality } from '../../../models/location';
 import { PricingRequest, ProjectServiceRow, DetailedPricingRequest, MultiProjectPricingRequest, GroupEvaluationResult} from '../../../models/pricing';
@@ -9,6 +9,7 @@ import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { ProjectState } from '../../../services/projects/project.state';
 import { CashFlowDetail } from '../components/cashflow-detail/cashflow-detail';
 import { FinancialCashFlow } from '../../../models/pricing';
+import { AccessControlService } from '../../../services/access-control';
 
 @Component({
   selector: 'app-project',
@@ -17,10 +18,11 @@ import { FinancialCashFlow } from '../../../models/pricing';
   styleUrl: './project.scss',
 })
 
-export class Project {
+export class Project implements OnInit{
   selectedCashFlow: FinancialCashFlow | null = null;
   cashFlowTitle = '';
   cashFlowSubtitle = '';
+  canViewUnprofitable = false;
 
   get showCashFlowDetail(): boolean {
     return this.selectedCashFlow !== null;
@@ -63,8 +65,13 @@ export class Project {
 
   constructor(
     private projectState : ProjectState,
-    private pricingService: PricingService
+    private pricingService: PricingService,
+    private accessControl : AccessControlService
   ) {}
+
+  ngOnInit(): void {
+    this.canViewUnprofitable = this.accessControl.can('locations.view_unprofitable');
+  }
 
   openCashFlowDetail(cashFlow: FinancialCashFlow | null, title: string, subtitle: string): void {
     if (!cashFlow?.periods?.length) return;

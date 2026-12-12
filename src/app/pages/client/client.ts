@@ -22,6 +22,7 @@ import {ServicesFilters, ActiveService, ActiveClientGroup, ServicesMetrics} from
 import { finalize } from 'rxjs/operators';
 import { ProductCatalog } from '../../models/product-catalog';
 import { Subsegment } from '../../models/subsegment';
+import { AccessControlService } from '../../services/access-control';
 
 type SortColumn =
     | 'cliente'
@@ -49,7 +50,7 @@ type SortColumn =
 })
 
 export class Client implements OnInit {
-
+  canViewUnprofitable = false;
   isFiltersExpanded = true;
   selectedDepartmentIds: any[] = [];
   selectedMunicipalityIds: any[] = [];
@@ -105,6 +106,7 @@ export class Client implements OnInit {
     private productCatalogService : ProductCatalogService,
     private clientSubsegmentService : ClientSubsegmentService,
     private clientsState : ClientsState,
+    private accessControl : AccessControlService
   ){
     this.sidebarState = {
     ...this.clientsState.sidebar
@@ -113,6 +115,7 @@ export class Client implements OnInit {
 
 
   ngOnInit(): void {
+    this.canViewUnprofitable = this.accessControl.can('locations.view_unprofitable');
     this.form = this.fb.group({
       department: [''],
       municipality: [{ value: '', disabled: true }],

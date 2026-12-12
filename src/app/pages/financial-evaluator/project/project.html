@@ -102,7 +102,7 @@
                                             </div>
                                             <span
                                             class="dane-tag"
-                                            [class.unprofitable-dane]="row.details.municipality.unprofitable">
+                                            [class.unprofitable-dane]="canViewUnprofitable && row.details.municipality.unprofitable">
                                             DANE: {{ row.details.municipality.dane }}
                                             </span>
                                         </div>

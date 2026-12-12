@@ -300,7 +300,7 @@
                   {{ department.name }}
                 </span>
 
-                @if (department.unprofitable) {
+                @if (department.unprofitable && canViewUnprofitable) {
                   <span class="unprofitable-tag">
                     No rentable
                   </span>
@@ -374,7 +374,7 @@
                   {{ municipality.name }}
                 </span>
 
-                @if (municipality.unprofitable) {
+                @if (municipality.unprofitable && canViewUnprofitable) {
                   <span class="unprofitable-tag">
                     No rentable
                   </span>

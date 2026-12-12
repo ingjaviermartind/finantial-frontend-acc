@@ -10,6 +10,7 @@ import { department, municipality } from '../../models/location';
 import { Subsegment } from '../../models/subsegment';
 import { ClientSubsegmentService } from '../../services/subsegments';
 import { finalize } from 'rxjs';
+import { AccessControlService } from '../../services/access-control';
 
 @Component({
   selector: 'app-client-sidebar',
@@ -36,6 +37,8 @@ export class ClientSidebar implements OnInit {
   @Output() municipalitiesChange = new EventEmitter<any[]>();
   @Output() stateChange = new EventEmitter<ClientsSidebarState>();
   @Output() search = new EventEmitter<ServicesFilters>();
+
+  canViewUnprofitable = false;
 
   departments : department[] = [];
   municipalities : municipality[] = [];
@@ -72,10 +75,12 @@ export class ClientSidebar implements OnInit {
     private municipalityService : Municipality,
     private activeClientsService : ActiveClientsService,
     private productCatalogService : ProductCatalogService,
-    private clientSubsegmentService : ClientSubsegmentService
+    private clientSubsegmentService : ClientSubsegmentService,
+    private accessControl : AccessControlService
   ) {}
 
   ngOnInit() : void {
+    this.canViewUnprofitable = this.accessControl.can('locations.view_unprofitable');
     this.selectedDepartmentIds = [...this.initialState.selectedDepartmentIds];
     this.selectedMunicipalityIds = [...this.initialState.selectedMunicipalityIds];
     this.selectedClients = [...this.initialState.selectedClients];

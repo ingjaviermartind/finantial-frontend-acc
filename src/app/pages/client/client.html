@@ -203,7 +203,7 @@
 
                   <span
                     class="dane-tag"
-                    [class.unprofitable-dane]="service.unprofitable">
+                    [class.unprofitable-dane]="canViewUnprofitable && service.unprofitable">
                     DANE: {{ service.codigo_dane }}
                   </span>
                 </div>
