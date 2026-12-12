@@ -21,6 +21,8 @@ import { ProjectState } from '../../services/projects/project.state';
 
 import { SidebarFormState } from '../../services/state/sidebar-form.state';
 
+import { AccessControlService } from '../../services/access-control';
+
 export type EvaluatorContext = 'evaluator' | 'project';
 
 @Component({
@@ -46,6 +48,8 @@ export class EvaluatorSidebar implements OnInit {
   
 
   serviceSearch = '';
+
+  canViewUnprofitable = false;
 
   serviceOptions: ServiceOption[] = [];
   get selectedService(): ServiceOption | null {
@@ -98,10 +102,12 @@ export class EvaluatorSidebar implements OnInit {
   constructor(
     private referenceData : ReferenceDataStore,
     private evaluatorState: EvaluatorState,
-    private projectState: ProjectState
+    private projectState: ProjectState,
+    private accessControl : AccessControlService
   ) {}
 
   ngOnInit(): void {
+    this.canViewUnprofitable = this.accessControl.can('locations.view_unprofitable');
     this.loadingServiceOptions = true;
     this.referenceData.getServiceOptions()
     .pipe(

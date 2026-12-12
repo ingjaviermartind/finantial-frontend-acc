@@ -32,7 +32,7 @@
                     <div class="dane-pill" tabindex="0">
                         <span
                             class="dane-pill-dot"
-                            [class.unprofitable]="selectedMunicipality.unprofitable">
+                            [class.unprofitable]="canViewUnprofitable && selectedMunicipality.unprofitable">
                         </span>
 
                         <span class="dane-pill-code">
@@ -58,7 +58,7 @@
                                 </strong>
                             </div>
 
-                            @if (selectedMunicipality.unprofitable) {
+                            @if (canViewUnprofitable && selectedMunicipality.unprofitable) {
                                 <div class="dane-tooltip-warning">
                                     ● No rentable
                                 </div>

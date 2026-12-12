@@ -7,15 +7,24 @@ import { PricingService } from '../../../services/pricing';
 import { finalize } from 'rxjs';
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { ProjectState } from '../../../services/projects/project.state';
+import { CashFlowDetail } from '../components/cashflow-detail/cashflow-detail';
+import { FinancialCashFlow } from '../../../models/pricing';
 
 @Component({
   selector: 'app-project',
-  imports: [EvaluatorSidebar, PageWithSidebar,CurrencyPipe, DecimalPipe],
+  imports: [EvaluatorSidebar, PageWithSidebar, CashFlowDetail, CurrencyPipe, DecimalPipe],
   templateUrl: './project.html',
   styleUrl: './project.scss',
 })
 
 export class Project {
+  selectedCashFlow: FinancialCashFlow | null = null;
+  cashFlowTitle = '';
+  cashFlowSubtitle = '';
+
+  get showCashFlowDetail(): boolean {
+    return this.selectedCashFlow !== null;
+  }
 
   isFiltersExpanded = true;
   selectedMunicipality: municipality | null = null;
@@ -57,6 +66,33 @@ export class Project {
     private pricingService: PricingService
   ) {}
 
+  openCashFlowDetail(cashFlow: FinancialCashFlow | null, title: string, subtitle: string): void {
+    if (!cashFlow?.periods?.length) return;
+    this.selectedCashFlow = cashFlow;
+    this.cashFlowTitle = title;
+    this.cashFlowSubtitle = subtitle;
+  }
+
+  openGlobalCashFlow(): void {
+    this.openCashFlowDetail(
+      this.consolidatedResult?.financial_cashflow ?? null,
+      'Flujo de caja del proyecto',
+      'Detalle financiero consolidado de todas las sedes del proyecto.'
+    );
+  }
+
+  openProductCashFlow(cashFlow: FinancialCashFlow | null): void {
+    this.openCashFlowDetail(
+      cashFlow,
+      'Flujo de caja de la sede',
+      'Detalle financiero individual de esta sede dentro del proyecto.'
+    );
+  }
+
+  closeCashFlowDetail(): void {
+    this.selectedCashFlow = null;
+  }
+
   toggleFilters(): void {
     this.isFiltersExpanded = !this.isFiltersExpanded;
   }
@@ -69,7 +105,7 @@ export class Project {
     // 1. Validar que todos los servicios tengan el mismo plazo contractual
     if (this.services.length > 0) {
         const projectContractTime = this.services[0].request.contract_time;
-
+        const isDirect = this.services[0].request.is_direct;
         if (data.request.contract_time !== projectContractTime) {
             window.alert(
                 `El proyecto ya tiene un plazo contractual de ${projectContractTime} meses.\n\n` +
@@ -77,6 +113,15 @@ export class Project {
             );
             return;
         }
+        if (data.request.is_direct !== isDirect) {
+        window.alert(
+            `El proyecto ya está configurado como ${
+                isDirect ? 'comercial directo' : 'agentes'
+            }.\n\n` +
+            `No puedes agregar servicios con una modalidad diferente.`
+        );
+        return;
+    }
     }
 
     // 2. Evitar servicios duplicados

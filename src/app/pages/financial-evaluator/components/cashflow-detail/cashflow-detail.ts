@@ -43,9 +43,11 @@ export class CashFlowDetail {
 
   private calculateStartDate(): Date {
     const date = new Date();
-    date.setDate(date.getDate() + 20);
-
-    return new Date(date.getFullYear(), date.getMonth(), 1);
+    return new Date(
+      date.getFullYear(),
+      date.getMonth() + 1,
+      1
+    );
   }
 
   private getPeriodDate(periodNumber: number): Date {

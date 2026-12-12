@@ -2,23 +2,16 @@ import { Component, ElementRef, ViewChild, OnDestroy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
 
-import { ClientsState } from '../../../services/clients-state';
 import { PricingService } from '../../../services/pricing';
-import { ActiveService, SelectedDaneLocation } from '../../../models/services';
 import { PricingRequest, PricingResponse, EvaluationResult, PriceComparison} from '../../../models/pricing';
-
 import { EvaluatorSidebar } from '../../../components/evaluator-sidebar/evaluator-sidebar';
-
 import { CurrencyPipe, DecimalPipe, PercentPipe} from '@angular/common';
-
 import { municipality } from '../../../models/location';
-
 import {Chart, registerables } from 'chart.js'
 import { PageWithSidebar } from '../../../layouts/page-with-sidebar/page-with-sidebar';
-
 import { CashFlowDetail } from '../components/cashflow-detail/cashflow-detail';
-
 import { EvaluatorState } from '../../../services/evaluator/evaluator.state';
+import { AccessControlService } from '../../../services/access-control';
 
 Chart.register(...registerables);
 
@@ -57,6 +50,7 @@ export class Evaluator implements OnDestroy {
   isFiltersExpanded = true;
   loadingCalculation = false;
   loadingPriceEvaluation = false;
+  canViewUnprofitable = false;
 
   get pricingResult(): PricingResponse | undefined {
     return this.evaluatorState.snapshot.pricingResult;
@@ -109,7 +103,8 @@ export class Evaluator implements OnDestroy {
 
   constructor(
     private evaluatorState : EvaluatorState,
-    private pricingService : PricingService
+    private pricingService : PricingService,
+    private accessControl : AccessControlService
   ) {}
 
   ngOnDestroy(): void {
@@ -117,12 +112,13 @@ export class Evaluator implements OnDestroy {
     this.priceComparisonChart?.destroy();
   }
 
-  // ngOnInit(): void {
-  //   this.pricingResult = this.clientsState.evaluationPricingResult;
-  //   this.lastPricingRequest = this.clientsState.evaluationLastRequest;
-  //   this.priceToEvaluate = this.clientsState.evaluationPriceToEvaluate;
-  //   this.priceEvaluationResult = this.clientsState.evaluationPriceResult;
-  // }
+  ngOnInit(): void {
+    this.canViewUnprofitable = this.accessControl.can('locations.view_unprofitable');
+    // this.pricingResult = this.clientsState.evaluationPricingResult;
+    // this.lastPricingRequest = this.clientsState.evaluationLastRequest;
+    // this.priceToEvaluate = this.clientsState.evaluationPriceToEvaluate;
+    // this.priceEvaluationResult = this.clientsState.evaluationPriceResult;
+  }
 
   private normalizeDane(value: unknown): string {
     return String(value ?? '').trim().padStart(5, '0');

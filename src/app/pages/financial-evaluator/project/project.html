@@ -1,3 +1,13 @@
+@if (selectedCashFlow; as cashFlow) {
+<app-cash-flow-detail
+    [cashFlow]="cashFlow"
+    [title]="cashFlowTitle"
+    [subtitle]="cashFlowSubtitle"
+    (back)="closeCashFlowDetail()">
+
+</app-cash-flow-detail>
+}
+@else {
 <app-page-with-sidebar
     [(isExpanded)]="isFiltersExpanded">
     <app-evaluator-sidebar
@@ -278,6 +288,15 @@
                                     Resultado financiero del conjunto de servicios
                                 </span>
                             </div>
+                            @if (isDetailed) {
+                            <button
+                                type="button"
+                                class="cash-flow-link global-cash-flow-button"
+                                (click)="openGlobalCashFlow()">
+                                <i class="bi bi-graph-up"></i>
+                                Ver flujo de caja global
+                            </button>
+                            }
                             <span
                                 class="status-indicator"
                                 [class.status-approved]="consolidatedResult.approved"
@@ -380,8 +399,8 @@
                                             <th class="text-right">Capacidad</th>
                                             <th class="text-right">Ingreso mensual</th>
                                             <th class="text-right">Costos del proyecto</th>
-                                            <th class="text-center cost-factor-column">Factor de costo</th>
-                                            <th class="text-right">VPN</th>
+                                            <th class="text-right">Factor de costo</th>
+                                            <th class="text-right vpn-column">VPN</th>
                                             <th class="text-right">Payback</th>
                                             <th class="text-right">TIR</th>
                                         </tr>
@@ -403,6 +422,14 @@
                                                         <span>
                                                             Servicio #{{ services[$index].id }}
                                                         </span>
+                                                        @if (result.financial_cashflow.periods.length) {
+                                                        <button
+                                                            type="button"
+                                                            class="cash-flow-link"
+                                                            (click)="openProductCashFlow(result.financial_cashflow)">
+                                                            Ver flujo de caja
+                                                        </button>
+                                                        }
                                                     </div>
                                                 </td>
                                                 <!-- CAPACIDAD -->
@@ -451,19 +478,19 @@
                                                     </div>
                                                 </td>
                                                 <!-- FACTOR DE COSTO -->
-                                                <td class="text-center cost-factor-column">
+                                                <td class="text-center">
                                                     <span class="cost-factor-tag">
                                                         {{ result.cost_factor * 100 | number:'1.1-2' }}%
                                                     </span>
                                                 </td>
-                                                <!-- VPN -->
-                                                <td class="text-right">
+
+                                                <td class="text-right vpn-column">
                                                     <div class="vpn-margin-cell">
                                                         <strong>
                                                         {{ result.vpn | currency:'COP':'symbol-narrow':'1.0-0' }}
                                                         </strong>
                                                         <span class="financial-value-tag margin-tag">
-                                                        Margen: {{ result.margin * 100| number:'1.1-2' }}%
+                                                        Margen: {{ result.margin * 100 | number:'1.1-2' }}%
                                                         </span>
                                                     </div>
                                                 </td>
@@ -571,3 +598,4 @@
         </section>
     </main>
 </app-page-with-sidebar>
+}
