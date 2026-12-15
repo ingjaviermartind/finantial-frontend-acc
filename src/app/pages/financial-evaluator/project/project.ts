@@ -109,6 +109,7 @@ export class Project implements OnInit{
   }
 
   addService(data: DetailedPricingRequest): void {
+    console.log('Request recibido:', data.request);
     // 1. Validar que todos los servicios tengan el mismo plazo contractual
     if (this.services.length > 0) {
         const projectContractTime = this.services[0].request.contract_time;
@@ -146,7 +147,7 @@ export class Project implements OnInit{
         );
         return;
     }
-
+    
     // 3. Crear servicio
     const row: ProjectServiceRow = {
         id: ++this.nextServiceId,
@@ -287,15 +288,15 @@ export class Project implements OnInit{
     // 4. Construir solicitud multiproyecto
     const request: MultiProjectPricingRequest = {
       contract_time: firstService.request.contract_time,
-      initial_capex: 0,
-      initial_income: 0,
-
       products: this.services.map(row => ({
-        capacity_mbps: row.request.capacity_mbps,
-        product_type: row.details.product.product_type,
-        product: row.details.product.product,
-        subsegment: row.details.subsegment.name,
-        price_per_mbps: row.pricePerMbps
+          capacity_mbps: row.request.capacity_mbps,
+          product_type: row.details.product.product_type,
+          product: row.details.product.product,
+          subsegment: row.details.subsegment.name,
+          price_per_mbps: row.pricePerMbps,
+          initial_income: row.request.initial_income,
+          initial_capex: row.request.initial_capex ?? 0,
+          is_direct: row.request.is_direct
       }))
     };
 
@@ -310,6 +311,8 @@ export class Project implements OnInit{
             price_per_mbps: p.price_per_mbps
         }))
     );
+    console.log('REQUEST MULTIPROYECTO:', request);
+    console.table(request.products);
     this.pricingService.evaluateGroup(request).pipe(
       finalize(() => {
         this.loadingConsolidation = false;

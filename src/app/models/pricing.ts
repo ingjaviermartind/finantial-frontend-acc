@@ -122,17 +122,17 @@ export interface ProjectServiceRow {
 }
 
 export interface MultiProjectPricingRequest {
-  contract_time: number;
-  initial_capex: number;
-  initial_income: number;
-
-  products: {
-    capacity_mbps: number;
-    product_type: string;
-    product: string;
-    subsegment: string;
-    price_per_mbps: number | null;
-  }[];
+    contract_time: number;
+    products: {
+        capacity_mbps: number;
+        product_type: string;
+        product: string;
+        subsegment: string;
+        price_per_mbps: number | null;
+        initial_income: number;
+        initial_capex: number;
+        is_direct: boolean;
+    }[];
 }
 
 export interface IndividualEvaluationResult extends EvaluationResult {
