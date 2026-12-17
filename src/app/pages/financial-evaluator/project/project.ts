@@ -284,22 +284,25 @@ export class Project implements OnInit{
     }
     // 3. Tomar el plazo contractual común
     const firstService = this.services[0];
-
     // 4. Construir solicitud multiproyecto
     const request: MultiProjectPricingRequest = {
       contract_time: firstService.request.contract_time,
       products: this.services.map(row => ({
-          capacity_mbps: row.request.capacity_mbps,
-          product_type: row.details.product.product_type,
-          product: row.details.product.product,
-          subsegment: row.details.subsegment.name,
-          price_per_mbps: row.pricePerMbps,
-          initial_income: row.request.initial_income,
-          initial_capex: row.request.initial_capex ?? 0,
-          is_direct: row.request.is_direct
+        // PK para persistencia
+        municipality_id: row.request.municipality_id,
+        product_id: row.request.product_id,
+        subsegment_id: row.request.subsegment_id,
+        // Datos para evaluación financiera
+        capacity_mbps: row.request.capacity_mbps,
+        product_type: row.details.product.product_type,
+        product: row.details.product.product,
+        subsegment: row.details.subsegment.name,
+        price_per_mbps: row.pricePerMbps,
+        initial_income: row.request.initial_income,
+        initial_capex: row.request.initial_capex ?? 0,
+        is_direct: row.request.is_direct
       }))
     };
-
     // 5. Ejecutar evaluación consolidada
     this.loadingConsolidation = true;
     this.consolidationError = null;
